@@ -1,42 +1,31 @@
+
 import express from "express";
+import dns from "node:dns";
+import { connectDB } from "./db.js";
+import listingRoutes from "./routes/listingRoutes.js";
+
+dns.setServers(["8.8.8.8"]);
+
 const app = express();
 
-// Database
-const listings = [
-    { id: 1, title: "Nile View Apartment", pricePerNight: 85 },
-    { id: 2, title: "Beach House", pricePerNight: 140 },
-    { id: 3, title: "Desert Eco-Lodge", pricePerNight: 60 },
-];
+// ========== MIDDLEWARE ==========
+app.use((req, res, next) => {
+    console.log(req.method, req.url);
+    next();
+});
 
-// ========== MODEL ==========
-// The only code that touches the listings array
+app.use(express.json());
 
-function getAllListings() {
-    return listings;
-}
+// ========== ROUTES ==========
+app.get("/", (req, res) => {
+    res.send("Welcome to ebd bn'b");
+});
 
-function getListingById(id) {
-    return listings.find((listing) => listing.id === id);
-}
+app.use("/api/listings", listingRoutes);
 
-function addListing(data) {
-    const listing = {
-        id: nextId++,
-        title: data.title,
-        pricePerNight: data.pricePerNight,
-    };
-    listings.push(listing);
-    return listing;
-}
+// ========== START ==========
+await connectDB();
 
-function updateListing(id, data) {
-    const listing = getListingById(id);
-    if (listing) {
-        listing.title = data.title;
-        listing.pricePerNight = data.pricePerNight;
-    }
-    return listing;
-}
 app.listen(3000, () => {
     console.log("Server running on http://localhost:3000");
 });
