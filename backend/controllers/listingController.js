@@ -5,7 +5,7 @@ import {
     addListing,
     updateListing,
     removeListing,
-} from "../models/Listing.js";
+} from "../backend/Listing.js";
 
 // GET all listings
 export async function handleGetAll(req, res) {
